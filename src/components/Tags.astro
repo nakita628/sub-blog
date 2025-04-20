@@ -1,0 +1,38 @@
+---
+import { Card, CardGrid, Icon } from '@astrojs/starlight/components'
+const posts = await Astro.glob('../content/docs/posts/*/*.md')
+const tags_list: string[] = posts.map((post) => {
+  return post.frontmatter.tags
+})
+
+const tags = [...new Set(tags_list.flat().sort())]
+
+// tagIcon
+const tagIcon = (tag: string) => {
+  switch (tag) {
+    case 'Python':
+      return 'seti:python'
+    case 'Prisma':
+      return 'seti:prisma'
+    case 'TypeScript':
+      return 'seti:typescript'
+    default:
+      return null
+  }
+}
+---
+<CardGrid>
+    {
+        tags.map((tag) => {
+            const iconName = tagIcon(tag); // IconName
+            return (
+                <Card title={tag} icon="star">
+                    {iconName && <Icon name={iconName} />}
+                    <a href={`${tag}/1`} class="!no-underline">
+                        {tag}
+                    </a>
+                </Card>
+            );
+        })
+    }
+</CardGrid>

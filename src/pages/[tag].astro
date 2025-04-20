@@ -1,0 +1,47 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { Card, CardGrid } from "@astrojs/starlight/components";
+import { formatDate } from "../data";
+
+export async function getStaticPaths() {
+  const posts = await Astro.glob("../content/docs/posts/*/*.md");
+
+  const tags: string[] = Array.from(
+    new Set(posts.flatMap((post) => post.frontmatter.tags).sort()),
+  );
+
+  return Array.from({ length: tags.length }).map((_, i) => ({
+    params: { tag: tags[i] },
+  }));
+}
+
+const posts = await Astro.glob("../content/docs/posts/*/*.md");
+
+const { tag } = Astro.params;
+
+const filteredPosts = posts.filter((post) =>
+  post.frontmatter.tags.includes(tag),
+);
+
+const sortedPosts = filteredPosts.sort((a, b) => {
+  return (
+    new Date(a.frontmatter.date).getTime() -
+    new Date(b.frontmatter.date).getTime()
+  );
+});
+---
+
+<StarlightPage frontmatter={{ title: `${tag}`, prev: false, next: false }}>
+  <CardGrid>
+    {
+      sortedPosts.map((post, i) => (
+        <Card title={post.frontmatter.title} icon="star">
+          <p>{formatDate(post.frontmatter.date)}</p>
+          <a href={`posts/${i + 1}`} class="!no-underline">
+            {post.frontmatter.description}
+          </a>
+        </Card>
+      ))
+    }
+  </CardGrid>
+</StarlightPage>
