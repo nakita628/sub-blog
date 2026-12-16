@@ -1,0 +1,58 @@
+---
+import { type Post, formatDate, postHref } from '../data'
+import TagChips from './TagChips.astro'
+
+interface Props {
+  post: Post
+}
+
+const { post } = Astro.props
+const { title, description, date, tags } = post.data
+---
+
+<article class="post-card not-content relative flex flex-col gap-2 rounded-xl p-5">
+  <time class="text-sm" datetime={date.toISOString()}>{formatDate(date)}</time>
+  <h2 class="m-0 text-xl font-semibold">
+    <!-- リンクをカード全体に広げる -->
+    <a class="title after:absolute after:inset-0" href={postHref(post)}>{title}</a>
+  </h2>
+  {description && description !== title && <p class="m-0 text-sm">{description}</p>}
+  <!-- タグはカード全体リンクより手前に置く -->
+  <div class="relative z-10 mt-auto pt-1 w-fit">
+    <TagChips tags={tags} />
+  </div>
+</article>
+
+<style>
+  .post-card {
+    border: 1px solid var(--sl-color-gray-5);
+    background-color: var(--sl-color-black);
+    box-shadow: var(--sl-shadow-sm);
+    transition:
+      border-color 0.15s,
+      transform 0.15s;
+  }
+  .post-card:hover {
+    border-color: var(--sl-color-accent);
+    transform: translateY(-2px);
+  }
+  time,
+  p {
+    color: var(--sl-color-gray-3);
+  }
+  .title {
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+  .post-card:hover .title {
+    color: var(--sl-color-text-accent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .post-card {
+      transition: none;
+    }
+    .post-card:hover {
+      transform: none;
+    }
+  }
+</style>

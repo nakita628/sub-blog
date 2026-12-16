@@ -1,0 +1,21 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import PostList from '../../components/PostList.astro'
+import { getPosts, postsHref } from '../../data'
+
+const posts = await getPosts()
+---
+
+<StarlightPage
+  frontmatter={{
+    title: '記事一覧',
+    description: 'すべての記事を新しい順に並べています。',
+    prev: false,
+    next: false,
+    tableOfContents: false,
+    editUrl: false,
+    lastUpdated: false,
+  }}
+>
+  <PostList posts={posts} page={1} hrefFor={postsHref} />
+</StarlightPage>

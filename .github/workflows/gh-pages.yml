@@ -15,9 +15,12 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # lastUpdated が git の履歴を参照するので全履歴を取得する
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: '20.x'
+          node-version: '24.x'
 
       - name: Install Dependencies
         run: npm install

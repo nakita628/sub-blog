@@ -1,0 +1,49 @@
+---
+import { LinkButton } from '@astrojs/starlight/components'
+import { countTags, getPosts, postsHref } from '../data'
+import PostCard from './PostCard.astro'
+import TagChips from './TagChips.astro'
+
+interface Props {
+  /** 表示する記事数 */
+  limit?: number
+}
+
+const { limit = 4 } = Astro.props
+const posts = await getPosts()
+const tags = countTags(posts)
+---
+
+<section class="not-content">
+  <h2 class="heading">新着記事</h2>
+  <div class="grid gap-4 sm:grid-cols-2">
+    {posts.slice(0, limit).map((post) => <PostCard post={post} />)}
+  </div>
+  {
+    posts.length > limit && (
+      <p class="mt-6 text-center">
+        <LinkButton href={postsHref()} variant="secondary" icon="right-arrow">
+          すべての記事 ({posts.length})
+        </LinkButton>
+      </p>
+    )
+  }
+</section>
+
+<section class="not-content mt-12">
+  <h2 class="heading">タグ</h2>
+  <TagChips
+    size="md"
+    tags={tags.map(({ tag }) => tag)}
+    counts={Object.fromEntries(tags.map(({ tag, count }) => [tag, count]))}
+  />
+</section>
+
+<style>
+  .heading {
+    margin-bottom: 1rem;
+    font-size: var(--sl-text-h3);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+</style>

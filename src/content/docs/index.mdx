@@ -1,17 +1,26 @@
 ---
 title: N Akita's SubBlog
-description: N Akita's SubBlog
+description: N Akita の技術メモ。Python や TypeScript の小ネタを置いています。
 template: splash
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
 hero:
-  tagline: Created By Astro Starlight
-  # image:
-    # file: ../../assets/houston.webp
+  tagline: 焚き火にあたりながら書く、小さな技術メモ。
+  image:
+    alt: ''
+    file: ../../assets/logo.svg
   actions:
-    - text: Posts
-      link: /sub-blog/1
-      icon: star
-    - text: Tags
-      link: /sub-blog/tags
+    - text: 記事を読む
+      link: /sub-blog/posts/
+      icon: right-arrow
+    - text: タグから探す
+      link: /sub-blog/tags/
       icon: puzzle
       variant: minimal
 ---
+
+import LatestPosts from '../../components/LatestPosts.astro'
+
+<LatestPosts />

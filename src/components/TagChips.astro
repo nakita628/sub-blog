@@ -1,0 +1,67 @@
+---
+import { Icon } from '@astrojs/starlight/components'
+import { tagHref, tagIcon } from '../data'
+
+interface Props {
+  tags: string[]
+  /** タグごとの記事数を表示する場合に渡す */
+  counts?: Record<string, number>
+  size?: 'sm' | 'md'
+}
+
+const { tags, counts, size = 'sm' } = Astro.props
+---
+
+{
+  tags.length > 0 && (
+    <ul class:list={['not-content flex flex-wrap list-none p-0 m-0', size === 'md' ? 'gap-3' : 'gap-2']}>
+      {tags.map((tag) => {
+        const icon = tagIcon(tag)
+        return (
+          <li>
+            <a class:list={['chip', size]} href={tagHref(tag)}>
+              {icon ? <Icon name={icon} /> : <span aria-hidden="true">#</span>}
+              <span>{tag}</span>
+              {counts && <span class="count">{counts[tag]}</span>}
+            </a>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+<style>
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 999px;
+    padding: 0.1em 0.75em;
+    font-size: var(--sl-text-xs);
+    line-height: 1.8;
+    text-decoration: none;
+    color: var(--sl-color-gray-2);
+    background-color: var(--sl-color-gray-6);
+    transition:
+      color 0.15s,
+      border-color 0.15s;
+  }
+  .chip.md {
+    padding: 0.35em 1em;
+    font-size: var(--sl-text-base);
+  }
+  .chip:hover {
+    color: var(--sl-color-white);
+    border-color: var(--sl-color-accent);
+  }
+  .count {
+    margin-inline-start: 0.15em;
+    border-radius: 999px;
+    padding: 0 0.5em;
+    font-size: 0.85em;
+    color: var(--sl-color-text-accent);
+    background-color: var(--sl-color-accent-low);
+  }
+</style>

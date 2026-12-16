@@ -1,0 +1,57 @@
+---
+import Default from '@astrojs/starlight/components/Hero.astro'
+---
+
+<!-- 既定のヒーローに、焚き火の灯りのようなグローを重ねる -->
+<div class="hero-glow">
+  <Default><slot /></Default>
+</div>
+
+<style>
+  .hero-glow {
+    position: relative;
+    isolation: isolate;
+  }
+  .hero-glow::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    /* 横にはみ出すとモバイルで横スクロールが出るので左右は 0 */
+    inset: -4rem 0 0;
+    background:
+      radial-gradient(40% 55% at 78% 55%, color-mix(in srgb, #f97316 35%, transparent), transparent 70%),
+      radial-gradient(30% 40% at 72% 70%, color-mix(in srgb, #fbbf24 25%, transparent), transparent 70%);
+    filter: blur(24px);
+    animation: flicker 5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .hero-glow :global(h1) {
+    background: linear-gradient(100deg, var(--sl-color-white) 30%, var(--sl-color-accent) 110%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-glow :global(.hero > img) {
+    filter: drop-shadow(0 0 2rem color-mix(in srgb, #f97316 50%, transparent));
+  }
+  @keyframes flicker {
+    0%,
+    100% {
+      opacity: 0.75;
+      transform: scale(1);
+    }
+    40% {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+    70% {
+      opacity: 0.85;
+      transform: scale(0.98);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-glow::before {
+      animation: none;
+    }
+  }
+</style>

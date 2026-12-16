@@ -1,0 +1,39 @@
+---
+import { Icon } from '@astrojs/starlight/components'
+import Default from '@astrojs/starlight/components/PageTitle.astro'
+import { formatDate } from '../../data'
+import TagChips from '../TagChips.astro'
+
+// 記事ページ (date を持つページ) ではタイトルの下に投稿日とタグを出す
+const { date, tags } = Astro.locals.starlightRoute.entry.data
+---
+
+<Default />
+{
+  date && (
+    <div class="post-meta">
+      <time datetime={date.toISOString()}>
+        <Icon name="pencil" />
+        {formatDate(date)}
+      </time>
+      <TagChips tags={tags} />
+    </div>
+  )
+}
+
+<style>
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
+  }
+  time {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+</style>

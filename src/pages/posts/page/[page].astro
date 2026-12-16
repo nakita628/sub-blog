@@ -1,0 +1,27 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import PostList from '../../../components/PostList.astro'
+import { getPosts, postsHref, totalPages } from '../../../data'
+
+// 1 ページ目は /posts/ なので、ここでは 2 ページ目以降だけを生成する
+export async function getStaticPaths() {
+  const pages = totalPages((await getPosts()).length)
+  return Array.from({ length: pages - 1 }, (_, i) => ({ params: { page: String(i + 2) } }))
+}
+
+const page = Number(Astro.params.page)
+const posts = await getPosts()
+---
+
+<StarlightPage
+  frontmatter={{
+    title: `記事一覧 (${page} ページ目)`,
+    prev: false,
+    next: false,
+    tableOfContents: false,
+    editUrl: false,
+    lastUpdated: false,
+  }}
+>
+  <PostList posts={posts} page={page} hrefFor={postsHref} />
+</StarlightPage>

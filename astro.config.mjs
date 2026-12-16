@@ -1,36 +1,93 @@
 // @ts-check
-import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
-import tailwind from '@astrojs/tailwind'
+import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'astro/config'
+import starlightCodeblockFullscreen from 'starlight-codeblock-fullscreen'
+import starlightHeadingBadges from 'starlight-heading-badges'
+import starlightImageZoom from 'starlight-image-zoom'
+import starlightLinksValidator from 'starlight-links-validator'
+import starlightScrollToTop from 'starlight-scroll-to-top'
 
 // https://astro.build/config
 export default defineConfig({
-  base: 'sub-blog',
-  // GitHub Pages serves `1.html` at `/1` without a trailing-slash redirect,
-  // which keeps the relative links between pages working.
-  build: { format: 'file' },
+  site: 'https://nakita628.github.io',
+  base: '/sub-blog',
+  trailingSlash: 'always',
 
   integrations: [
-    tailwind(),
     starlight({
-      // logo: {
-      //   src: './src/assets/houston.webp',
-      // },
       title: `N Akita's SubBlog`,
-      social: {
-        github: 'https://github.com/nakita628',
+      description: 'N Akita の技術メモ。Python や TypeScript の小ネタを置いています。',
+      logo: {
+        src: './src/assets/logo.svg',
+        alt: '',
       },
-      sidebar: [
-        {
-          label: 'Posts',
-          link: '/1',
-        },
-        {
-          label: 'Tags',
-          link: '/tags',
-        },
+      // 日本語のみのサイト。`root` ロケールなので URL に /ja/ は付かない。
+      locales: {
+        root: { label: '日本語', lang: 'ja' },
+      },
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/nakita628' },
+        { icon: 'rss', label: 'RSS', href: '/sub-blog/rss.xml' },
       ],
-      // title: 'My Docs',
+      sidebar: [
+        { label: 'ホーム', link: '/' },
+        { label: '記事一覧', link: '/posts/' },
+        { label: 'タグ', link: '/tags/' },
+        { label: '年別', items: [{ autogenerate: { directory: 'posts' } }] },
+      ],
+      customCss: [
+        // Tailwind を含むファイルを最初に置く
+        './src/styles/global.css',
+        '@fontsource-variable/noto-sans-jp',
+        '@fontsource-variable/jetbrains-mono',
+      ],
+      components: {
+        Footer: './src/components/overrides/Footer.astro',
+        Hero: './src/components/overrides/Hero.astro',
+        PageTitle: './src/components/overrides/PageTitle.astro',
+      },
+      routeMiddleware: './src/routeData.ts',
+      lastUpdated: true,
+      editLink: {
+        baseUrl: 'https://github.com/nakita628/sub-blog/edit/main/',
+      },
+      tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
+      expressiveCode: {
+        styleOverrides: { borderRadius: '0.5rem' },
+      },
+      head: [
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'alternate',
+            type: 'application/rss+xml',
+            title: `N Akita's SubBlog`,
+            href: '/sub-blog/rss.xml',
+          },
+        },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#ea580c' } },
+      ],
+      plugins: [
+        starlightLinksValidator({
+          // src/pages 配下のカスタムページは検証できないので除外する
+          exclude: ['/sub-blog/posts/', '/sub-blog/tags/', '/sub-blog/tags/**'],
+        }),
+        starlightImageZoom(),
+        starlightHeadingBadges(),
+        starlightCodeblockFullscreen({
+          fullscreenButtonTooltip: '全画面で表示',
+        }),
+        starlightScrollToTop({
+          tooltipText: 'ページの先頭へ',
+          showProgressRing: true,
+          progressRingColor: '#f97316',
+        }),
+      ],
     }),
   ],
+
+  vite: {
+    plugins: [tailwindcss()],
+  },
 })

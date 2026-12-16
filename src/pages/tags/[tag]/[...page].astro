@@ -1,0 +1,32 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import PostList from '../../../components/PostList.astro'
+import { countTags, getPosts, tagHref, totalPages } from '../../../data'
+
+// /tags/<tag>/ が 1 ページ目、/tags/<tag>/2/ 以降が続き
+export async function getStaticPaths() {
+  return countTags(await getPosts()).flatMap(({ tag, count }) =>
+    Array.from({ length: totalPages(count) }, (_, i) => ({
+      params: { tag, page: i === 0 ? undefined : String(i + 1) },
+    })),
+  )
+}
+
+const { tag } = Astro.params
+const page = Number(Astro.params.page ?? 1)
+const posts = (await getPosts()).filter((post) => post.data.tags.includes(tag))
+---
+
+<StarlightPage
+  frontmatter={{
+    title: `#${tag}`,
+    description: `「${tag}」タグの記事 ${posts.length} 件`,
+    prev: false,
+    next: false,
+    tableOfContents: false,
+    editUrl: false,
+    lastUpdated: false,
+  }}
+>
+  <PostList posts={posts} page={page} hrefFor={(n) => tagHref(tag, n)} />
+</StarlightPage>

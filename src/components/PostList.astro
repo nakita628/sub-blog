@@ -1,0 +1,18 @@
+---
+import { type Post, pageOf, totalPages } from '../data'
+import Pager from './Pager.astro'
+import PostCard from './PostCard.astro'
+
+interface Props {
+  posts: Post[]
+  page: number
+  hrefFor: (page: number) => string
+}
+
+const { posts, page, hrefFor } = Astro.props
+---
+
+<div class="not-content grid gap-4 sm:grid-cols-2">
+  {pageOf(posts, page).map((post) => <PostCard post={post} />)}
+</div>
+<Pager page={page} totalPages={totalPages(posts.length)} hrefFor={hrefFor} />

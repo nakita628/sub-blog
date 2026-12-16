@@ -1,0 +1,58 @@
+---
+import { Icon } from '@astrojs/starlight/components'
+
+interface Props {
+  page: number
+  totalPages: number
+  hrefFor: (page: number) => string
+}
+
+const { page, totalPages, hrefFor } = Astro.props
+const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
+---
+
+{
+  totalPages > 1 && (
+    <nav class="pager not-content mt-8 flex items-center justify-center gap-2" aria-label="ページ送り">
+      {page > 1 && (
+        <a href={hrefFor(page - 1)} rel="prev" aria-label="前のページ">
+          <Icon name="left-arrow" />
+        </a>
+      )}
+      {pages.map((n) => (
+        <a href={hrefFor(n)} aria-current={n === page ? 'page' : undefined}>
+          {n}
+        </a>
+      ))}
+      {page < totalPages && (
+        <a href={hrefFor(page + 1)} rel="next" aria-label="次のページ">
+          <Icon name="right-arrow" />
+        </a>
+      )}
+    </nav>
+  )
+}
+
+<style>
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    text-decoration: none;
+    color: var(--sl-color-gray-2);
+  }
+  a:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+  }
+  a[aria-current='page'] {
+    border-color: var(--sl-color-accent);
+    background-color: var(--sl-color-accent-low);
+    color: var(--sl-color-white);
+    font-weight: 600;
+  }
+</style>

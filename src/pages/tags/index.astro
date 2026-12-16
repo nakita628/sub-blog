@@ -1,0 +1,25 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import TagChips from '../../components/TagChips.astro'
+import { countTags, getPosts } from '../../data'
+
+const tags = countTags(await getPosts())
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'タグ',
+    description: 'タグから記事を探せます。',
+    prev: false,
+    next: false,
+    tableOfContents: false,
+    editUrl: false,
+    lastUpdated: false,
+  }}
+>
+  <TagChips
+    size="md"
+    tags={tags.map(({ tag }) => tag)}
+    counts={Object.fromEntries(tags.map(({ tag, count }) => [tag, count]))}
+  />
+</StarlightPage>

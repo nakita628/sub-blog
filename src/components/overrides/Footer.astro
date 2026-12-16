@@ -1,0 +1,92 @@
+---
+import { Icon } from '@astrojs/starlight/components'
+import Default from '@astrojs/starlight/components/Footer.astro'
+import { url } from '../../data'
+
+const { entry, siteTitle } = Astro.locals.starlightRoute
+const isPost = entry.data.date !== undefined
+
+// 記事ページには共有リンクを出す
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href
+const shareText = `${entry.data.title} | ${siteTitle}`
+const shares = [
+  {
+    label: 'X でポスト',
+    icon: 'x.com' as const,
+    href: `https://x.com/intent/post?${new URLSearchParams({ text: shareText, url: pageUrl })}`,
+  },
+  {
+    label: 'はてなブックマークに追加',
+    icon: 'add-document' as const,
+    href: `https://b.hatena.ne.jp/entry/panel/?${new URLSearchParams({ url: pageUrl })}`,
+  },
+]
+---
+
+{
+  isPost && (
+    <div class="share print:hidden">
+      <span>この記事を共有</span>
+      {shares.map(({ label, icon, href }) => (
+        <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+          <Icon name={icon} />
+        </a>
+      ))}
+    </div>
+  )
+}
+
+<Default />
+
+<div class="site-footer">
+  <span>© {new Date().getFullYear()} N Akita</span>
+  <a href={url('rss.xml')}><Icon name="rss" /> RSS</a>
+  <a href="https://starlight.astro.build/ja/"><Icon name="starlight" /> Starlight</a>
+</div>
+
+<style>
+  .share {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 3rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .share a {
+    display: inline-flex;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 999px;
+    padding: 0.5rem;
+    color: var(--sl-color-gray-2);
+  }
+  .share a:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+  }
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 1.5rem;
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--sl-color-hairline-light);
+    padding-block: 1.5rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    text-decoration: none;
+    color: inherit;
+  }
+  .site-footer a:hover {
+    color: var(--sl-color-white);
+  }
+  .site-footer :global(svg) {
+    color: var(--sl-color-accent);
+  }
+</style>
