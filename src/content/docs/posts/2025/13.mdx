@@ -1,0 +1,39 @@
+---
+date: 2025-12-28
+title: 2025 年のふりかえり
+description: 2025 年にこのブログで書いた記事をふりかえる
+tags:
+  - 雑記
+---
+
+import YearTimeline from '../../../../components/YearTimeline.astro'
+
+4 月に `print('Hello World!')` から始めたこのブログも、年末になりました。
+今年書いた記事を並べてみます。
+
+## 今年の記事
+
+<YearTimeline year={2025} />
+
+## ふりかえり
+
+前半は Python、後半は TypeScript が中心でした。
+どの記事も FizzBuzz が出てくるのは、新しい道具を試すときにいつも同じ題材を使っているからです。
+題材を固定しておくと、道具の違いだけに集中できます。
+
+```mermaid
+flowchart LR
+    A[Python] --> B[black / pytest]
+    B --> C[型ヒント]
+    C --> D[TypeScript]
+    D --> E[Hono]
+    D --> F[Prisma]
+```
+
+## 来年
+
+- pytest をもう少し掘り下げる
+- 書いたコードを CI と Docker で動かす
+- SQL を図で整理する
+
+来年も焚き火にあたりながら、少しずつ書いていきます。

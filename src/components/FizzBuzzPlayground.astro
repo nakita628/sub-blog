@@ -1,0 +1,93 @@
+---
+// スライダーを動かすと、1 から N までの FizzBuzz をその場で計算して表示する
+---
+
+<fizzbuzz-playground class="not-content">
+  <label>
+    <span>1 から <output>15</output> まで</span>
+    <input type="range" min="1" max="60" value="15" />
+  </label>
+  <ol aria-live="polite"></ol>
+</fizzbuzz-playground>
+
+<script>
+  const fizzbuzz = (n: number) =>
+    n % 15 === 0 ? 'FizzBuzz' : n % 3 === 0 ? 'Fizz' : n % 5 === 0 ? 'Buzz' : String(n)
+
+  class FizzBuzzPlayground extends HTMLElement {
+    connectedCallback() {
+      const input = this.querySelector('input')
+      const output = this.querySelector('output')
+      const list = this.querySelector('ol')
+      if (!input || !output || !list) return
+
+      const render = () => {
+        const count = Number(input.value)
+        output.textContent = String(count)
+        list.replaceChildren(
+          ...Array.from({ length: count }, (_, i) => {
+            const text = fizzbuzz(i + 1)
+            const item = document.createElement('li')
+            item.textContent = text
+            item.dataset.kind = Number.isNaN(Number(text)) ? text : 'number'
+            return item
+          }),
+        )
+      }
+      input.addEventListener('input', render)
+      render()
+    }
+  }
+  customElements.define('fizzbuzz-playground', FizzBuzzPlayground)
+</script>
+
+<style>
+  fizzbuzz-playground {
+    display: block;
+    margin-block: 1.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+  }
+  label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    color: var(--sl-color-white);
+  }
+  output {
+    font-family: var(--sl-font-mono);
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
+  }
+  input {
+    flex: 1;
+    min-width: 10rem;
+    accent-color: var(--sl-color-accent);
+  }
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  ol :global(li) {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    padding: 0.1rem 0.55rem;
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  ol :global(li:not([data-kind='number'])) {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+  }
+  ol :global(li[data-kind='FizzBuzz']) {
+    background-color: var(--sl-color-accent-low);
+    font-weight: 600;
+  }
+</style>

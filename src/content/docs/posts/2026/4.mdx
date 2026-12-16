@@ -1,0 +1,89 @@
+---
+date: 2026-03-21
+title: Docker で Python を動かす
+description: Dockerfile を書いて、Python のコードをコンテナで動かす
+tags:
+  - Docker
+  - Python
+---
+
+import { FileTree, Steps } from '@astrojs/starlight/components'
+
+PC に入っている Python のバージョンに関係なく、同じ環境で動かせるようにします。
+
+<FileTree>
+
+- Dockerfile
+- .dockerignore
+- requirements.txt
+- main.py
+- test_main.py
+
+</FileTree>
+
+## Dockerfile
+
+```dockerfile title="Dockerfile"
+FROM python:3.13-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+CMD ["pytest"]
+```
+
+```txt title=".dockerignore"
+.venv
+.git
+__pycache__
+.pytest_cache
+```
+
+## 動かす
+
+<Steps>
+
+1. イメージを作ります。
+
+   ```sh
+   docker build -t fizzbuzz .
+   ```
+
+2. コンテナで実行します。`--rm` を付けると、終わったコンテナは自動で消えます。
+
+   ```sh
+   docker run --rm fizzbuzz
+   ```
+
+3. `CMD` の代わりに別のコマンドも実行できます。
+
+   ```sh
+   docker run --rm fizzbuzz python -c "from main import fizzbuzz; print(fizzbuzz(15))"
+   ```
+
+</Steps>
+
+## COPY を 2 回に分ける理由
+
+Docker は命令ごとに結果 (レイヤー) をキャッシュします。
+ある命令でコピーするファイルが変わると、**それ以降の命令がすべてやり直し** になります。
+
+```mermaid
+flowchart TD
+    A["FROM python:3.13-slim"] --> B["COPY requirements.txt ."]
+    B --> C["RUN pip install"]
+    C --> D["COPY . ."]
+    D --> E["CMD pytest"]
+    X(["main.py を編集"]) -.->|ここからやり直し| D
+    Y(["requirements.txt を編集"]) -.->|ここからやり直し| B
+```
+
+`requirements.txt` だけを先にコピーしておけば、`main.py` を直しただけのときは `pip install` をやり直さずに済みます。
+
+:::tip
+`COPY . .` を先に書いてしまうと、コードを 1 行直すたびに `pip install` が走ります。
+:::

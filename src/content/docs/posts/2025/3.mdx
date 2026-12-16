@@ -1,0 +1,82 @@
+---
+date: 2025-05-03
+title: Python venv と pip
+description: 仮想環境を作って、プロジェクトごとにパッケージを分ける
+tags:
+  - Python
+---
+
+import { FileTree, Steps, TabItem, Tabs } from '@astrojs/starlight/components'
+
+Python のパッケージをそのまま `pip install` すると、PC 全体で共有されてしまいます。
+プロジェクトごとに置き場所を分けるのが **仮想環境 (venv)** です。
+
+## 作って入るまで
+
+<Steps>
+
+1. プロジェクトのディレクトリで仮想環境を作ります。
+
+   ```sh
+   python -m venv .venv
+   ```
+
+2. 仮想環境を有効にします。OS によってコマンドが違います。
+
+   <Tabs syncKey="os">
+     <TabItem label="macOS / Linux">
+       ```sh
+       source .venv/bin/activate
+       ```
+     </TabItem>
+     <TabItem label="Windows (PowerShell)">
+       ```powershell
+       .venv\Scripts\Activate.ps1
+       ```
+     </TabItem>
+   </Tabs>
+
+3. パッケージを入れます。入る先は `.venv` の中だけです。
+
+   ```sh
+   pip install black pytest
+   ```
+
+4. 終わったら抜けます。
+
+   ```sh
+   deactivate
+   ```
+
+</Steps>
+
+## ディレクトリ構成
+
+<FileTree>
+
+- .venv/ 仮想環境 (Git には入れない)
+  - bin/
+  - lib/
+  - pyvenv.cfg
+- main.py
+- test_main.py
+- requirements.txt
+- .gitignore
+
+</FileTree>
+
+## requirements.txt
+
+入れたパッケージを書き出しておくと、別の PC でも同じ環境を作れます。
+
+```sh
+pip freeze > requirements.txt
+```
+
+```sh
+pip install -r requirements.txt
+```
+
+:::caution
+`.venv` は `.gitignore` に入れておきます。中身は `requirements.txt` から作り直せます。
+:::

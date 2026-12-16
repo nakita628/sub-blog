@@ -15,6 +15,10 @@ hero:
     - text: 記事を読む
       link: /sub-blog/posts/
       icon: right-arrow
+    - text: 本を読む
+      link: /sub-blog/books/
+      icon: open-book
+      variant: secondary
     - text: タグから探す
       link: /sub-blog/tags/
       icon: puzzle
@@ -23,4 +27,4 @@ hero:
 
 import LatestPosts from '../../components/LatestPosts.astro'
 
-<LatestPosts />
+<LatestPosts limit={6} />

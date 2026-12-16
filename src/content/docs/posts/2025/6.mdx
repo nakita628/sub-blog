@@ -1,0 +1,68 @@
+---
+date: 2025-06-21
+title: FizzBuzz を数えてみる
+description: 1 から 100 までに Fizz や Buzz が何回出るのかを数える
+tags:
+  - Python
+---
+
+import BarChart from '../../../../components/BarChart.astro'
+import FizzBuzzPlayground from '../../../../components/FizzBuzzPlayground.astro'
+
+[Python black pytest](/sub-blog/posts/2025/2/) で書いた FizzBuzz を使って、
+1 から 100 までにそれぞれが何回出てくるのかを数えてみます。
+
+## 動かしてみる
+
+スライダーを動かすと、その数までの FizzBuzz を表示します。
+
+<FizzBuzzPlayground />
+
+## 数える
+
+`collections.Counter` に渡すだけで数えられます。
+
+count.py
+```python
+from collections import Counter
+
+from main import fizzbuzz
+
+
+def kind(n: int) -> str:
+    result = fizzbuzz(n)
+    return result if not result.isdigit() else "数字"
+
+
+print(Counter(kind(n) for n in range(1, 101)))
+```
+
+```sh
+python count.py
+```
+
+## 実行結果
+
+```
+Counter({'数字': 53, 'Fizz': 27, 'Buzz': 14, 'FizzBuzz': 6})
+```
+
+<BarChart
+  caption="1 から 100 までの FizzBuzz の内訳"
+  unit=" 回"
+  items={[
+    { label: '数字', value: 53 },
+    { label: 'Fizz', value: 27 },
+    { label: 'Buzz', value: 14 },
+    { label: 'FizzBuzz', value: 6 },
+  ]}
+/>
+
+## 計算で確かめる
+
+- 3 の倍数は 33 個、5 の倍数は 20 個、15 の倍数は 6 個
+- Fizz は 3 の倍数から 15 の倍数を除いて 33 - 6 = **27**
+- Buzz は 5 の倍数から 15 の倍数を除いて 20 - 6 = **14**
+- 数字は残りの 100 - 27 - 14 - 6 = **53**
+
+半分以上はただの数字でした。

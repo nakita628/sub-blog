@@ -1,15 +1,30 @@
 ---
+import { getEntry } from 'astro:content'
 import { Icon } from '@astrojs/starlight/components'
 import Default from '@astrojs/starlight/components/PageTitle.astro'
-import { formatDate } from '../../data'
+import { formatDate, parseChapterId, url } from '../../data'
 import TagChips from '../TagChips.astro'
 
-// 記事ページ (date を持つページ) ではタイトルの下に投稿日とタグを出す
-const { date, tags } = Astro.locals.starlightRoute.entry.data
+const { entry, id } = Astro.locals.starlightRoute
+const { date, tags } = entry.data
+
+// 本の章ページでは、タイトルの上に「本のタイトル + 第 N 章」を出す
+const chapter = parseChapterId(id)
+const book = chapter && (await getEntry('docs', `books/${chapter.book}`))
 ---
 
+{
+  chapter && book && (
+    <p class="eyebrow">
+      <Icon name="open-book" />
+      <a href={url(`${book.id}/`)}>{book.data.title}</a>
+      <span>第 {chapter.chapter} 章</span>
+    </p>
+  )
+}
 <Default />
 {
+  // 記事ページ (date を持つページ) ではタイトルの下に投稿日とタグを出す
   date && (
     <div class="post-meta">
       <time datetime={date.toISOString()}>
@@ -22,6 +37,25 @@ const { date, tags } = Astro.locals.starlightRoute.entry.data
 }
 
 <style>
+  .eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .eyebrow a {
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+  }
+  .eyebrow a:hover {
+    text-decoration: underline;
+  }
+  .eyebrow span {
+    border-inline-start: 1px solid var(--sl-color-gray-5);
+    padding-inline-start: 0.6em;
+  }
   .post-meta {
     display: flex;
     flex-wrap: wrap;

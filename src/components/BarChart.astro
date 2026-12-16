@@ -1,0 +1,76 @@
+---
+interface Props {
+  /** 図の説明 (スクリーンリーダー向けにも使う) */
+  caption: string
+  items: { label: string; value: number }[]
+  unit?: string
+}
+
+const { caption, items, unit = '' } = Astro.props
+const max = Math.max(...items.map(({ value }) => value))
+---
+
+<figure class="not-content my-6">
+  <dl>
+    {
+      items.map(({ label, value }) => (
+        <div class="row">
+          <dt>{label}</dt>
+          <dd>
+            <span class="bar" style={`width: ${(value / max) * 100}%`} />
+            <span class="value">
+              {value}
+              {unit}
+            </span>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  dl {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(5rem, 9rem) 1fr;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  dt {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  dd {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .bar {
+    min-width: 2px;
+    height: 1.1rem;
+    border-radius: 0 0.3rem 0.3rem 0;
+    background: linear-gradient(90deg, #ea580c, #fbbf24);
+  }
+  .value {
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-white);
+    white-space: nowrap;
+  }
+  figcaption {
+    margin-top: 0.5rem;
+    text-align: center;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+</style>

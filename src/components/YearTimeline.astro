@@ -1,0 +1,68 @@
+---
+import { formatDate, getPosts, postHref } from '../data'
+import TagChips from './TagChips.astro'
+
+interface Props {
+  /** この年に公開した記事を古い順に並べる */
+  year: number
+}
+
+const { year } = Astro.props
+const posts = (await getPosts())
+  .filter((post) => post.data.date.getFullYear() === year && post.id !== Astro.locals.starlightRoute.id)
+  .reverse()
+---
+
+<ol class="not-content">
+  {
+    posts.map((post) => (
+      <li>
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        <a href={postHref(post)}>{post.data.title}</a>
+        <TagChips tags={post.data.tags} />
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  ol {
+    margin: 1.5rem 0;
+    border-inline-start: 2px solid var(--sl-color-gray-5);
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    padding: 0 0 1.5rem 1.5rem;
+  }
+  li:last-child {
+    padding-bottom: 0;
+  }
+  li::before {
+    content: '';
+    position: absolute;
+    top: 0.45rem;
+    left: -0.45rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid var(--sl-color-accent);
+    border-radius: 50%;
+    background-color: var(--sl-color-black);
+  }
+  time {
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  a {
+    font-weight: 600;
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--sl-color-text-accent);
+  }
+</style>

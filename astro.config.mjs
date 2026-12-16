@@ -2,6 +2,7 @@
 import starlight from '@astrojs/starlight'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
+import mermaid from 'astro-mermaid'
 import starlightCodeblockFullscreen from 'starlight-codeblock-fullscreen'
 import starlightHeadingBadges from 'starlight-heading-badges'
 import starlightImageZoom from 'starlight-image-zoom'
@@ -15,6 +16,8 @@ export default defineConfig({
   trailingSlash: 'always',
 
   integrations: [
+    // mermaid は Starlight より前に置く必要がある
+    mermaid({ autoTheme: true, enableLog: false }),
     starlight({
       title: `N Akita's SubBlog`,
       description: 'N Akita の技術メモ。Python や TypeScript の小ネタを置いています。',
@@ -34,7 +37,22 @@ export default defineConfig({
         { label: 'ホーム', link: '/' },
         { label: '記事一覧', link: '/posts/' },
         { label: 'タグ', link: '/tags/' },
-        { label: '年別', items: [{ autogenerate: { directory: 'posts' } }] },
+        {
+          label: '年別',
+          collapsed: true,
+          items: [{ autogenerate: { directory: 'posts', collapsed: true } }],
+        },
+        {
+          label: '本',
+          items: [
+            { label: '本棚', link: '/books/' },
+            {
+              label: '焚き火のそばで読む Git 入門',
+              collapsed: true,
+              items: [{ autogenerate: { directory: 'books/git' } }],
+            },
+          ],
+        },
       ],
       customCss: [
         // Tailwind を含むファイルを最初に置く

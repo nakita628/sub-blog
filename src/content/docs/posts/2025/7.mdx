@@ -1,0 +1,93 @@
+---
+date: 2025-07-12
+title: TypeScript Start
+description: TypeScript をインストールして Hello World する
+tags:
+  - TypeScript
+---
+
+import { FileTree, Steps, TabItem, Tabs } from '@astrojs/starlight/components'
+
+Python に続いて TypeScript も始めます。
+
+## 準備
+
+<Steps>
+
+1. プロジェクトを作ります。
+
+   ```sh
+   mkdir hello-ts && cd hello-ts
+   npm init -y
+   ```
+
+2. TypeScript を入れます。
+
+   ```sh
+   npm install -D typescript
+   ```
+
+3. `tsconfig.json` を書きます。
+
+   ```json title="tsconfig.json"
+   {
+     "compilerOptions": {
+       "target": "es2022",
+       "module": "nodenext",
+       "strict": true,
+       "rootDir": "src",
+       "outDir": "dist"
+     }
+   }
+   ```
+
+</Steps>
+
+<FileTree>
+
+- src/
+  - main.ts
+- dist/ コンパイル結果
+  - main.js
+- package.json
+- tsconfig.json
+
+</FileTree>
+
+## 書く
+
+```ts title="src/main.ts"
+function greet(name: string): string {
+  return `Hello ${name}!`
+}
+
+console.log(greet('World'))
+```
+
+## 実行
+
+<Tabs>
+  <TabItem label="tsc でコンパイル">
+    ```sh
+    npx tsc
+    node dist/main.js
+    ```
+  </TabItem>
+  <TabItem label="Node.js で直接実行">
+    新しい Node.js は型注釈を取り除いて、そのまま実行できます。
+
+    ```sh
+    node src/main.ts
+    ```
+  </TabItem>
+</Tabs>
+
+## 実行結果
+
+```
+Hello World!
+```
+
+:::note
+Node.js で直接実行する場合、型のチェックはされません。チェックだけしたいときは `npx tsc --noEmit` を使います。
+:::

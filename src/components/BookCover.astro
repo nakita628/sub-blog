@@ -1,0 +1,64 @@
+---
+interface Props {
+  title: string
+  subtitle?: string
+  author?: string
+  /** 表紙をリンクにする場合の URL */
+  href?: string
+}
+
+const { title, subtitle, author = 'N Akita', href } = Astro.props
+const Tag = href ? 'a' : 'div'
+---
+
+<Tag class="cover not-content" href={href}>
+  <span class="flame" aria-hidden="true">🔥</span>
+  <strong>{title}</strong>
+  {subtitle && <span class="subtitle">{subtitle}</span>}
+  <span class="author">{author}</span>
+</Tag>
+
+<style>
+  .cover {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: min(100%, 15rem);
+    aspect-ratio: 5 / 7;
+    border-radius: 0.25rem 0.75rem 0.75rem 0.25rem;
+    border-inline-start: 0.6rem solid #7c2d12;
+    padding: 1.5rem 1.25rem;
+    background: linear-gradient(160deg, #431407 0%, #9a3412 55%, #ea580c 100%);
+    box-shadow: var(--sl-shadow-lg);
+    color: #fff7ed;
+    text-decoration: none;
+    transition: transform 0.2s;
+  }
+  a.cover:hover {
+    transform: translateY(-4px) rotate(-1deg);
+  }
+  .flame {
+    font-size: 2rem;
+  }
+  strong {
+    font-size: 1.35rem;
+    line-height: 1.4;
+  }
+  .subtitle {
+    font-size: var(--sl-text-sm);
+    opacity: 0.85;
+  }
+  .author {
+    margin-top: auto;
+    font-size: var(--sl-text-sm);
+    opacity: 0.85;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cover {
+      transition: none;
+    }
+    a.cover:hover {
+      transform: none;
+    }
+  }
+</style>

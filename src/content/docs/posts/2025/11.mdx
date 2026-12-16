@@ -1,0 +1,117 @@
+---
+date: 2025-10-11
+title: Prisma Start
+description: Prisma でスキーマを書いて SQLite を読み書きする
+tags:
+  - Prisma
+  - TypeScript
+---
+
+import { FileTree, Steps } from '@astrojs/starlight/components'
+
+* [Prisma](https://www.prisma.io/)
+
+Prisma 6 で試しました。
+
+## 準備
+
+<Steps>
+
+1. インストールして初期化します。
+
+   ```sh
+   npm install -D prisma
+   npm install @prisma/client
+   npx prisma init --datasource-provider sqlite
+   ```
+
+2. `prisma/schema.prisma` にモデルを書きます (次の節)。
+
+3. マイグレーションを実行します。テーブルが作られ、クライアントも生成されます。
+
+   ```sh
+   npx prisma migrate dev --name init
+   ```
+
+</Steps>
+
+<FileTree>
+
+- prisma/
+  - migrations/
+  - schema.prisma
+  - dev.db
+- src/
+  - main.ts
+- .env
+- package.json
+
+</FileTree>
+
+## スキーマ
+
+```prisma title="prisma/schema.prisma"
+model User {
+  id    Int    @id @default(autoincrement())
+  name  String
+  posts Post[]
+}
+
+model Post {
+  id       Int    @id @default(autoincrement())
+  title    String
+  author   User   @relation(fields: [authorId], references: [id])
+  authorId Int
+}
+```
+
+```mermaid
+erDiagram
+    User ||--o{ Post : "posts"
+    User {
+        Int id PK
+        String name
+    }
+    Post {
+        Int id PK
+        String title
+        Int authorId FK
+    }
+```
+
+## 読み書きする
+
+```ts title="src/main.ts"
+import { PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient()
+
+await prisma.user.create({
+  data: {
+    name: 'akita',
+    posts: { create: [{ title: 'Python Start' }, { title: 'TypeScript Start' }] },
+  },
+})
+
+const users = await prisma.user.findMany({ include: { posts: true } })
+console.dir(users, { depth: null })
+
+await prisma.$disconnect()
+```
+
+## 実行結果
+
+```
+[
+  {
+    id: 1,
+    name: 'akita',
+    posts: [
+      { id: 1, title: 'Python Start', authorId: 1 },
+      { id: 2, title: 'TypeScript Start', authorId: 1 }
+    ]
+  }
+]
+```
+
+`include` を付けると、関連する `Post` もまとめて取れます。戻り値の型も `posts` 付きになります。
